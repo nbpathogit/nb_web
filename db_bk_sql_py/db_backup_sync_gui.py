@@ -29,16 +29,16 @@ DEFAULT_CONFIG = {
     "trigger_enabled": True,
     "download_minute": 20,
     "download_enabled": True,
-    "ftp_host": "45.91.134.194",
+    "ftp_host": "",
     "ftp_port": 21,
-    "ftp_user": "admin_dbbk",
-    "ftp_pass": "pbmCpDGL1aD7zbDc",
+    "ftp_user": "",
+    "ftp_pass": "",
     "ftp_remote_dir": "/",
     "local_download_dir": "downloaded_sql",
     "db_host": "127.0.0.1",
     "db_port": 3306,
-    "db_user": "nbpa_nbpatho",
-    "db_pass": "@6i3#xdyJusmDfBJ",
+    "db_user": "",
+    "db_pass": "",
     "db_name": "nbpa_data_dev3",
     "mysql_bin_path": "C:\\xampp\\mysql\\bin\\mysql.exe",
     "auto_import_after_download": True
@@ -455,9 +455,9 @@ class BackupSyncApp(tk.Tk):
 
     def download_ftp_files(self, force_overwrite_all=False):
         c = self.config_data
-        host = c.get("ftp_host", "45.91.134.194")
+        host = c.get("ftp_host", "")
         port = int(c.get("ftp_port", 21))
-        user = c.get("ftp_user", "admin_dbbk")
+        user = c.get("ftp_user", "")
         password = c.get("ftp_pass", "")
         remote_dir = c.get("ftp_remote_dir", "/")
         local_dir = os.path.join(BASE_DIR, c.get("local_download_dir", "downloaded_sql"))
@@ -563,7 +563,7 @@ class BackupSyncApp(tk.Tk):
         c = self.config_data
         db_host = c.get("db_host", "127.0.0.1")
         db_port = str(c.get("db_port", 3306))
-        db_user = c.get("db_user", "nbpa_nbpatho")
+        db_user = c.get("db_user", "")
         db_pass = c.get("db_pass", "")
         db_name = c.get("db_name", "nbpa_data_dev3")
         mysql_bin = c.get("mysql_bin_path", "C:\\xampp\\mysql\\bin\\mysql.exe")

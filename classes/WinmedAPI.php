@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/Env.php';
+
 class WinmedAPI {
 
     public $curl = null;
@@ -10,7 +12,8 @@ class WinmedAPI {
         
         $this->curl = curl_init();
         
-        $this->curlopturl = 'https://cytology-api.winnergy.co.th/result-nblab/upload/lst9rnd85tjy/colposcopy/' . $lab_no . '/' . $nb_no;
+        $winmedToken = Env::get('WINMED_API_TOKEN', '');
+        $this->curlopturl = 'https://cytology-api.winnergy.co.th/result-nblab/upload/' . $winmedToken . '/colposcopy/' . $lab_no . '/' . $nb_no;
 
         $this->curlarray = array(
             CURLOPT_URL => $this->curlopturl,

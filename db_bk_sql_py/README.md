@@ -8,7 +8,8 @@
 ## ไฟล์ในโฟลเดอร์
 - `db_backup_sync_gui.py`: ซอร์สโค้ดหลักของโปรแกรม GUI (Python Tkinter)
 - `run_gui.bat`: ไฟล์ Batch สำหรับดับเบิลคลิกเปิดโปรแกรมทันที
-- `config.json`: ไฟล์เก็บการตั้งค่า URL, นาทีทริกเกอร์, FTP, ฐานข้อมูล MySQL
+- `config.example.json`: ไฟล์แม่แบบการตั้งค่า (คัดลอกเป็น `config.json` แล้วใส่ค่าจริง — `config.json` ถูก ignore ใน Git)
+- `config.json`: ไฟล์เก็บการตั้งค่าจริงในเครื่อง (ไม่อยู่ใน Git) URL, นาทีทริกเกอร์, FTP, ฐานข้อมูล MySQL
 - `trigger_history.log`: ไฟล์เก็บประวัติการทริกเกอร์ Webhook
 - `download_history.log`: ไฟล์เก็บประวัติการดาวน์โหลดไฟล์ผ่าน FTP
 - `imported_files.txt`: ไฟล์บันทึกรายชื่อไฟล์ SQL ที่นำเข้าฐานข้อมูลแล้ว (เพื่อไม่ให้นำเข้าซ้ำ)
@@ -21,6 +22,6 @@
    ```
 2. หน้าต่างโปรแกรมจะแสดงสถานะและทำงานอัตโนมัติ:
    - **Trigger Server Backup:** ทำงานทุกชั่วโมงตามนาทีที่กำหนด (Default: นาทีที่ `10`) ไปที่ `https://nbpathology.com/dbtosqlfile_auto.php`
-   - **Download FTP & Import:** ทำงานทุกชั่วโมงตามนาทีที่กำหนด (Default: นาทีที่ `20`) เชื่อมต่อไปยัง FTP `45.91.134.194`
+   - **Download FTP & Import:** ทำงานทุกชั่วโมงตามนาทีที่กำหนด (Default: นาทีที่ `20`) เชื่อมต่อไปยัง FTP ตามค่าที่ตั้งไว้ใน `config.json`
    - **Database Import:** นำเข้าไฟล์ SQL ที่ยังไม่เคยรัน เข้าสู่ฐานข้อมูล MySQL (เรียงจากไฟล์เก่าสุดไปหาใหม่สุด)
 

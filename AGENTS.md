@@ -21,7 +21,7 @@ docker compose up -d
 | Service | URL / Port | หมายเหตุ |
 |---|---|---|
 | app (PHP 8.5 + Apache) | http://localhost (**ต้อง port 80 เท่านั้น**) | เข้าผ่าน `:8080` ไม่ได้ เพราะ `Database.php` เช็ค `HTTP_HOST == "localhost"` แบบตรงตัว |
-| db (MySQL 5.7) | 3306 | db: `nbpa_data`, user: `nbpa_nbpatho` |
+| db (MySQL 5.7) | 3306 | db: `nbpa_data`, user/pass อ่านจาก `.env` (ดู `.env.example`) |
 | phpMyAdmin | http://localhost:8081 | |
 | ftp | 21 | |
 | beszel (monitoring) | http://localhost:8090 | hub + agent เก็บ metrics — ต้องใส่ `KEY`/`TOKEN` ใน compose ก่อน agent ถึงจะทำงาน (ดู comment ใน `docker-compose.yml`) |
@@ -88,7 +88,7 @@ $conn = require '../includes/db.php'; // คืน PDO connection
 ## จุดที่ต้องระวัง (Gotchas)
 
 1. **Multi-tenant ผ่าน subfolder:** `Url::getSubfolder()` ถ้ามี subfolder จะต่อท้ายชื่อ db เป็น `nbpa_data_<subfolder>` — โค้ด URL ที่เกี่ยวกับ path/db ต้องคำนึงถึงเรื่องนี้เสมอ ใช้ `Url::getSubFolder1()` ตอนสร้าง link
-2. **DB credentials กระจายอยู่ 2 ที่:** `classes/Database.php` (hardcode ต่อ host) และ `docker-compose.yml` — ถ้าเปลี่ยนต้องแก้ทั้งคู่
+2. **Credentials เก็บใน `.env` (gitignored):** `classes/Database.php`, `classes/WinmedAPI.php`, และ `docker-compose.yml` อ่านค่า username/password/token จาก `.env` ผ่าน `classes/Env.php` (ดูโครงสร้างตัวแปรใน `.env.example`) — ห้าม commit `.env` เข้า Git เด็ดขาด
 3. **`Database.php` เลือก credential ตาม `$_SERVER['HTTP_HOST']`** (localhost / nb_web.localhost / nbpatho.iotkiddie.com / nbpathology.com) — อย่า break เงื่อนไขชุดนี้
 4. **Charset ต้องเป็น utf8** ทั้ง DSN, MySQL server (`--character-set-server=utf8`) และไฟล์ PHP — ข้อมูลเป็นภาษาไทยทั้งหมด
 5. **PDF มี 2 ไลบรารี:** mPDF (composer) และ TCPDF — ดูไฟล์เดิมก่อนว่าใช้ตัวไหน แล้วตามตัวนั้น อย่าสลับในไฟล์เดียวกัน

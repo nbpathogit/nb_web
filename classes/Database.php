@@ -1,5 +1,6 @@
 <?php
 
+require_once __DIR__ . '/Env.php';
 
 /**
  * Database
@@ -17,94 +18,95 @@ class Database {
     
     public function __construct() {
         
-        //defulte
+        // default
         $this->db_host = "xxxx";
         $this->db_name = "xxxx";
         $this->db_user = "xxxx";
         $this->db_pass = "xxxx";
-        
-        
 
+        $httpHost = isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : '';
+        $mainDbName = Env::get('DB_NAME', Env::get('MYSQL_DATABASE', 'nbpa_data'));
+        $mainDbUser = Env::get('DB_USER', Env::get('MYSQL_USER', ''));
+        $mainDbPass = Env::get('DB_PASS', Env::get('MYSQL_PASSWORD', ''));
 
-
-        if ($_SERVER['HTTP_HOST'] == "localhost") {
+        if ($httpHost == "localhost") {
 
             if (Url::getSubfolder() != "") {
                 // NOTE: 127.0.0.1 forces TCP. "localhost" would use unix socket
                 // and fail inside Docker with SQLSTATE[HY000] [2002].
                 $this->db_host = "127.0.0.1";
-                $this->db_name = "nbpa_data" . "_" . Url::getSubfolder();
-                $this->db_user = "nbpa_nbpatho";
-                $this->db_pass = "@6i3#xdyJusmDfBJ";
+                $this->db_name = $mainDbName . "_" . Url::getSubfolder();
+                $this->db_user = $mainDbUser;
+                $this->db_pass = $mainDbPass;
             } else {
                 $this->db_host = "127.0.0.1";
-                $this->db_name = "nbpa_data";
-                $this->db_user = "nbpa_nbpatho";
-                $this->db_pass = "@6i3#xdyJusmDfBJ";
+                $this->db_name = $mainDbName;
+                $this->db_user = $mainDbUser;
+                $this->db_pass = $mainDbPass;
             }
         }
 
-        if ($_SERVER['HTTP_HOST'] == "nb_web.localhost") {
-            $this->db_host = "localhost";
-            $this->db_name = "zp12370_abc";
-            $this->db_user = "root";
-            $this->db_pass = "";
+        if ($httpHost == "nb_web.localhost") {
+            $this->db_host = Env::get('DB_HOST_NB_WEB_LOCAL', 'localhost');
+            $this->db_name = Env::get('DB_NAME_NB_WEB_LOCAL', '');
+            $this->db_user = Env::get('DB_USER_NB_WEB_LOCAL', 'root');
+            $this->db_pass = Env::get('DB_PASS_NB_WEB_LOCAL', '');
         }
 
         
-        if ($_SERVER['HTTP_HOST'] == "nbpatho.iotkiddie.com") {
-            $this->db_host = "localhost";
-            $this->db_name = "u189879599_nb";
-            $this->db_user = "u189879599_nb";
-            $this->db_pass = "tO22dE^4&$";
+        if ($httpHost == "nbpatho.iotkiddie.com") {
+            $this->db_host = Env::get('DB_HOST_IOTKIDDIE', 'localhost');
+            $this->db_name = Env::get('DB_NAME_IOTKIDDIE', '');
+            $this->db_user = Env::get('DB_USER_IOTKIDDIE', '');
+            $this->db_pass = Env::get('DB_PASS_IOTKIDDIE', '');
         }
 
-        if ($_SERVER['HTTP_HOST'] == "nbpathology.com"  || $_SERVER['HTTP_HOST'] == "www.nbpathology.com") {
+        if ($httpHost == "nbpathology.com"  || $httpHost == "www.nbpathology.com") {
 
             if (Url::getSubfolder() != "") {
                 $this->db_host = "localhost";
-                $this->db_name = "nbpa_data" . "_" . Url::getSubfolder();
-                $this->db_user = "nbpa_nbpatho";
-                $this->db_pass = "@6i3#xdyJusmDfBJ";
+                $this->db_name = $mainDbName . "_" . Url::getSubfolder();
+                $this->db_user = $mainDbUser;
+                $this->db_pass = $mainDbPass;
             } else {
                 $this->db_host = "localhost";
-                $this->db_name = "nbpa_data";
-                $this->db_user = "nbpa_nbpatho";
-                $this->db_pass = "@6i3#xdyJusmDfBJ";
+                $this->db_name = $mainDbName;
+                $this->db_user = $mainDbUser;
+                $this->db_pass = $mainDbPass;
             }
         }
 
-        if ($_SERVER['HTTP_HOST'] == "nurobot.3bbddns.com"  || $_SERVER['HTTP_HOST'] == "http://nurobot.3bbddns.com"
-                || $_SERVER['HTTP_HOST'] == "http://nurobot.3bbddns.com:34560" || $_SERVER['HTTP_HOST'] == "nurobot.3bbddns.com:34560"
+        if ($httpHost == "nurobot.3bbddns.com"  || $httpHost == "http://nurobot.3bbddns.com"
+                || $httpHost == "http://nurobot.3bbddns.com:34560" || $httpHost == "nurobot.3bbddns.com:34560"
                 ) {
 
             if (Url::getSubfolder() != "") {
                 $this->db_host = "localhost";
-                $this->db_name = "nbpa_data" . "_" . Url::getSubfolder();
-                $this->db_user = "nbpa_nbpatho";
-                $this->db_pass = "@6i3#xdyJusmDfBJ";
+                $this->db_name = $mainDbName . "_" . Url::getSubfolder();
+                $this->db_user = $mainDbUser;
+                $this->db_pass = $mainDbPass;
             } else {
                 $this->db_host = "localhost";
-                $this->db_name = "nbpa_data";
-                $this->db_user = "nbpa_nbpatho";
-                $this->db_pass = "@6i3#xdyJusmDfBJ";
+                $this->db_name = $mainDbName;
+                $this->db_user = $mainDbUser;
+                $this->db_pass = $mainDbPass;
             }
         }
         
-        if ($_SERVER['HTTP_HOST'] == "http://nbpathology.thddns.net"  || $_SERVER['HTTP_HOST'] == "nbpathology.thddns.net"
-                || $_SERVER['HTTP_HOST'] == "http://nbpathology.thddns.net:34560" || $_SERVER['HTTP_HOST'] == "nbpathology.thddns.net:34560"
+        if ($httpHost == "http://nbpathology.thddns.net"  || $httpHost == "nbpathology.thddns.net"
+                || $httpHost == "http://nbpathology.thddns.net:34560" || $httpHost == "nbpathology.thddns.net:34560"
                 ) {
 
             if (Url::getSubfolder() != "") {
                 $this->db_host = "localhost:3306";
-                $this->db_name = "nbpa_data" . "_" . Url::getSubfolder();
-                $this->db_user = "nbpa_nbpatho";
-                $this->db_pass = "@6i3#xdyJusmDfBJ";
+                $this->db_name = $mainDbName . "_" . Url::getSubfolder();
+                $this->db_user = $mainDbUser;
+                $this->db_pass = $mainDbPass;
             } else {
                 $this->db_host = "localhost:3306";
-                $this->db_name = "nbpa_data";
-                $this->db_user = "nbpa_nbpatho";
-                $this->db_pass = "@6i3#xdyJusmDfBJ";
+                $this->db_name = $mainDbName;
+                $this->db_user = $mainDbUser;
+                $this->db_pass = $mainDbPass;
             }
         }
 
