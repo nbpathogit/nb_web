@@ -1020,10 +1020,12 @@ if ($pdfOutputOption == 'F') {
         //===================Prepare $command1 , Convert PDF to JPG===========================================
         //===================================================================================================
         if ($os == "WINNT") {
-            $command1 = 'magick -density 300 ' . $pdffilepathFormat2 . ' -density 300 ' . $jpgfilepathFormat2;
+            //$command1 = 'magick -density 300 ' . $pdffilepathFormat2 . ' -density 300 ' . $jpgfilepathFormat2;
+            $command1 = 'magick -density 300 ' . $pdffilepathFormat2 . ' -background white -alpha remove -alpha off -density 300  ' . $jpgfilepathFormat2;
         }
         if ($os == "Linux") {
-            $command1 = '/usr/local/bin/magick -density 300 ' . $pdffilepathFormat2 . ' -density 300 ' . $jpgfilepathFormat2;
+            //$command1 = '/usr/local/bin/magick -density 300 ' . $pdffilepathFormat2 . ' -density 300 ' . $jpgfilepathFormat2;
+            $command1 = '/usr/local/bin/magick -density 300 ' . $pdffilepathFormat2 . ' -background white -alpha remove -alpha off -density 300  ' . $jpgfilepathFormat2;
         }
         if ($dbg_print_patient_pdf) {
             $txt = '<br>===========================================================================';
@@ -1414,11 +1416,13 @@ if ($pdfOutputOption == 'F') {
             // command2 example:"7z a -tzip ./customerfile/SN2303646_Rt0FEhUQMI_1696062511/SN2303646.zip ./customerfile/SN2303646_Rt0FEhUQMI_1696062511/SN2303646*.pdf ./customerfile/SN2303646_Rt0FEhUQMI_1696062511/SN2303646*.jpg"
 
             if ($os == "WINNT") {
-                $command1 = 'magick -density 300 ' . $pdffilepathFormat2 . ' -density 300 ' . $jpgfilepathFormat2;
+                //$command1 = 'magick -density 300 ' . $pdffilepathFormat2 . ' -density 300 ' . $jpgfilepathFormat2;
+                $command1 = 'magick -density 300 ' . $pdffilepathFormat2 . ' -background white -alpha remove -alpha off -density 300  ' . $jpgfilepathFormat2;
                 $command2 = '7z a -tzip ' . $zipfilepathFormat2 . ' ' . $inputtargetpdf2zipfile . ' ' . $inputtargetjpg2zipfile . ' ' . $inputtargettxt2zipfile;
             }
             if ($os == "Linux") {
-                $command1 = '/usr/local/bin/magick -density 300 ' . $pdffilepathFormat2 . ' -density 300 ' . $jpgfilepathFormat2;
+                //$command1 = '/usr/local/bin/magick -density 300 ' . $pdffilepathFormat2 . ' -density 300 ' . $jpgfilepathFormat2;
+                $command1 = '/usr/local/bin/magick -density 300 ' . $pdffilepathFormat2 . ' -background white -alpha remove -alpha off -density 300  ' . $jpgfilepathFormat2;
                 //$command2 = '7z a -tzip ' . $zipfilepathFormat2 . ' ' . $inputtargetpdf2zipfile . ' ' . $inputtargetjpg2zipfile;
                 $command2 = 'cd ' . $targetFolderForDownload . ' && zip  ' . $reportFileNameFormat2 . '.zip *.jpg *.pdf *.txt';
             }
