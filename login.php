@@ -13,38 +13,49 @@ $subfolder = str_replace($pieces[sizeof($pieces)-1],"",$subfolder);
 //echo "---------------------------------------------------<br>";
 //echo "subfolder =".$subfolder;
 
-if (Auth::isLoggedIn()) {
+if (Auth::isLoggedIn() && !Env::getBool('MAINTENANCE_MODE', false)) {
     Url::redirect("/patient.php");
+}
+
+$isMaintenanceMode = Env::getBool('MAINTENANCE_MODE', false);
+$maintenanceTitle = Env::get('MAINTENANCE_TITLE', 'ระบบอยู่ระหว่างปรับปรุง (Maintenance Mode)');
+$maintenanceMessage = Env::get('MAINTENANCE_MESSAGE', 'ขณะนี้ระบบกำลังอยู่ในระหว่างการบำรุงรักษาและปรับปรุงระบบชั่วคราว จึงยังไม่สามารถเข้าสู่ระบบได้ในขณะนี้ ขออภัยในความไม่สะดวก');
+
+if ($isMaintenanceMode) {
+    http_response_code(503);
 }
 
 //Util::writeFile("httphost.txt", $_SERVER['HTTP_HOST']);
 //echo "httphost::". $_SERVER['HTTP_HOST'];
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    if ($isMaintenanceMode) {
+        $error = $maintenanceMessage;
+    } else {
+        //    var_dump($_POST);
+        //    die();
 
-//    var_dump($_POST);
-//    die();
-
-    $conn = require 'includes/db.php';
-    if (User::isUserNameActive($conn, $_POST['username'])) {
-        if (User::authenticate($conn, $_POST['username'], $_POST['password'])) {
-            Auth::login($conn, $_POST['username'],$_POST['subfolder']);
-            if (User::authenticate($conn, $_POST['username'], "changeme")){
-                Url::redirect('/user_change_password.php');
-            }
-            if (isset($_POST['page_name']) && $_POST['page_name'] != "") {
-                Url::redirect('/' . $_POST['page_name'] . '?id=' . $_POST['page_id']);
+        $conn = require 'includes/db.php';
+        if (User::isUserNameActive($conn, $_POST['username'])) {
+            if (User::authenticate($conn, $_POST['username'], $_POST['password'])) {
+                Auth::login($conn, $_POST['username'],$_POST['subfolder']);
+                if (User::authenticate($conn, $_POST['username'], "changeme")){
+                    Url::redirect('/user_change_password.php');
+                }
+                if (isset($_POST['page_name']) && $_POST['page_name'] != "") {
+                    Url::redirect('/' . $_POST['page_name'] . '?id=' . $_POST['page_id']);
+                } else {
+                    Url::redirect('/patient.php');
+                }
             } else {
-                Url::redirect('/patient.php');
+                $error = "Passward is incorrect,Please try again";
+                $_GET['page_name'] = $_POST['page_name'];
+                $_GET['page_id'] = $_POST['page_id'];
+                $_GET['subfolder'] = $_POST['subfolder'];
             }
         } else {
-            $error = "Passward is incorrect,Please try again";
-            $_GET['page_name'] = $_POST['page_name'];
-            $_GET['page_id'] = $_POST['page_id'];
-            $_GET['subfolder'] = $_POST['subfolder'];
+            $error = "Not found username or username is in active";
         }
-    } else {
-        $error = "Not found username or username is in active";
     }
 }
 ?>
@@ -56,7 +67,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     <head>
         <meta charset="utf-8">
-        <title>NB Phatho - Login</title>
+        <title><?= $isMaintenanceMode ? 'NB Patho - Maintenance Mode' : 'NB Phatho - Login' ?></title>
         <meta content="width=device-width, initial-scale=1.0" name="viewport">
         <meta content="" name="keywords">
         <meta content="" name="description">
@@ -102,34 +113,49 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                 </a>
                                 <!-- <h3>เข้าสู่ระบบ</h3> -->
                             </div>
-                            <?php if (!empty($error)) : ?>
-                                <div class="alert alert-danger" role="alert">
-                                    <p><?= $error ?></p>
+                            <?php if ($isMaintenanceMode) : ?>
+                                <div class="text-center py-3 mb-4">
+                                    <div class="mb-3">
+                                        <i class="fa-solid fa-screwdriver-wrench text-warning" style="font-size: 3.5rem;"></i>
+                                    </div>
+                                    <span class="badge bg-warning text-dark px-3 py-2 mb-3 fs-6">
+                                        <i class="fa-solid fa-triangle-exclamation me-1"></i>Maintenance Mode
+                                    </span>
+                                    <h4 class="fw-bold text-dark mb-3"><?= htmlspecialchars($maintenanceTitle, ENT_QUOTES, 'UTF-8') ?></h4>
+                                    <div class="alert alert-warning text-start mb-0" role="alert">
+                                        <?= nl2br(htmlspecialchars($maintenanceMessage, ENT_QUOTES, 'UTF-8')) ?>
+                                    </div>
                                 </div>
-                            <?php endif; ?>
+                            <?php else : ?>
+                                <?php if (!empty($error)) : ?>
+                                    <div class="alert alert-danger" role="alert">
+                                        <p><?= $error ?></p>
+                                    </div>
+                                <?php endif; ?>
 
-                            <form method="post">
-                                <div class="form-floating mb-3">
-                                    <input class="form-control" id="username" name="username" placeholder="username" required>
-                                    <label for="username">Username</label>
-                                </div>
-                                <div class="form-floating mb-4">
-                                    <input type="password" class="form-control" id="password" name="password" placeholder="Password" required>
-                                    <label for="password">Password</label>
-                                </div>
-                                <div class="d-flex align-items-center justify-content-between mb-4">
-                                    <!-- <div class="form-check">
-                                    <input type="checkbox" class="form-check-input" id="exampleCheck1">
-                                    <label class="form-check-label" for="exampleCheck1">Check me out</label>
-                                </div>
-                                <a href="">Forgot Password</a> -->
-                                </div>
-                                <input type="hidden" id="subfolder" name="subfolder" value="<?= $subfolder; ?>">
-                                <input type="hidden" id="page_name" name="page_name" value="<?= isset($_GET['page_name'])?  $_GET['page_name']:"";   ?>">
-                                <input type="hidden" id="page_id" name="page_id" value="<?= isset($_GET['page_id'])?  $_GET['page_id']:""; ?>">
-                                <button type="submit" class="btn btn-primary py-3 w-100 mb-4">เข้าสู่ระบบ</button>
-                                <!-- <p class="text-center mb-0">Don't have an Account? <a href="">Sign Up</a></p> -->
-                            </form>
+                                <form method="post">
+                                    <div class="form-floating mb-3">
+                                        <input class="form-control" id="username" name="username" placeholder="username" required>
+                                        <label for="username">Username</label>
+                                    </div>
+                                    <div class="form-floating mb-4">
+                                        <input type="password" class="form-control" id="password" name="password" placeholder="Password" required>
+                                        <label for="password">Password</label>
+                                    </div>
+                                    <div class="d-flex align-items-center justify-content-between mb-4">
+                                        <!-- <div class="form-check">
+                                        <input type="checkbox" class="form-check-input" id="exampleCheck1">
+                                        <label class="form-check-label" for="exampleCheck1">Check me out</label>
+                                    </div>
+                                    <a href="">Forgot Password</a> -->
+                                    </div>
+                                    <input type="hidden" id="subfolder" name="subfolder" value="<?= $subfolder; ?>">
+                                    <input type="hidden" id="page_name" name="page_name" value="<?= isset($_GET['page_name'])?  $_GET['page_name']:"";   ?>">
+                                    <input type="hidden" id="page_id" name="page_id" value="<?= isset($_GET['page_id'])?  $_GET['page_id']:""; ?>">
+                                    <button type="submit" class="btn btn-primary py-3 w-100 mb-4">เข้าสู่ระบบ</button>
+                                    <!-- <p class="text-center mb-0">Don't have an Account? <a href="">Sign Up</a></p> -->
+                                </form>
+                            <?php endif; ?>
 
                             <span style="color:blue">
                                 <b>

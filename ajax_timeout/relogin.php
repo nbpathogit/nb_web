@@ -1,8 +1,18 @@
 <?php
 require '../includes/init.php';
-$conn = require '../includes/db.php';
 
 header('Content-Type: application/json; charset=utf-8');
+
+if (Env::getBool('MAINTENANCE_MODE', false)) {
+    http_response_code(503);
+    echo json_encode([
+        'status' => 'error',
+        'message' => Env::get('MAINTENANCE_MESSAGE', 'ขณะนี้ระบบอยู่ระหว่างปรับปรุง (Maintenance Mode) ไม่สามารถเข้าสู่ระบบได้ในขณะนี้')
+    ]);
+    exit;
+}
+
+$conn = require '../includes/db.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     echo json_encode([

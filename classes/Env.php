@@ -102,4 +102,27 @@ class Env {
 
         return $default;
     }
+
+    /**
+     * Retrieve a boolean environment variable by key.
+     * Treats "1", "true", "yes", "on" (case-insensitive) as true.
+     *
+     * @param string $key
+     * @param bool $default
+     * @return bool
+     */
+    public static function getBool($key, $default = false) {
+        $raw = self::get($key, null);
+        if ($raw === null || $raw === '') {
+            return (bool)$default;
+        }
+        $normalized = strtolower(trim((string)$raw));
+        if (in_array($normalized, ['1', 'true', 'yes', 'on'], true)) {
+            return true;
+        }
+        if (in_array($normalized, ['0', 'false', 'no', 'off'], true)) {
+            return false;
+        }
+        return (bool)$default;
+    }
 }
